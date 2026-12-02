@@ -6,7 +6,7 @@ Only maths and physics are assumed. Everything else is taught, one plate at a ti
 The program below is real: 169 bytes of hand-built machine code that prints
 `Hello, world` and stops with the number 42. No compiler, no assembler, no linker.
 
-▶ Try it live: [The Alien Machine — interactive version](https://muse.ai/s/the-alien-machine-xyxo6xtxbxg5nraxo/zMuVAIdJ5gO8Ih6IUbzeK57dJlDo9CwCnO3bmxJgWxQ) — run the machine yourself, step by step.
+▶ Try it live: [The Alien Machine — interactive version](https://agrawald.github.io/agrawald/) — run the machine yourself, step by step.
 
 ---
 

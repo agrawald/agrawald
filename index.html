@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>The Alien Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f7f6f1;
+    --panel:#fffef9;
+    --ink:#16150f;
+    --ink-soft:#55534a;
+    --line:#16150f;
+    --line-soft:#d8d5c9;
+    --accent:#e4571d;
+    --accent-ink:#fff7f0;
+    --bit-on:#16150f;
+    --bit-off:#e9e7dc;
+    --card-bg:#fffef9;
+    --tray-bg:#16150f;
+    --tray-ink:#f7f6f1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0d10;
+      --panel:#16161a;
+      --ink:#f0eee6;
+      --ink-soft:#a3a099;
+      --line:#f0eee6;
+      --line-soft:#333338;
+      --accent:#ff6b35;
+      --accent-ink:#160b04;
+      --bit-on:#f0eee6;
+      --bit-off:#26262b;
+      --card-bg:#1b1b20;
+      --tray-bg:#f0eee6;
+      --tray-ink:#131315;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55;
+  }
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  main{max-width:920px;margin:0 auto;padding:28px 18px 64px}
+
+  /* ---------- header ---------- */
+  header{border-bottom:3px solid var(--line);padding-bottom:22px;margin-bottom:8px}
+  .transmission{display:flex;align-items:flex-start;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .transmission .dotlive{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:3px}
+  h1{font-size:clamp(38px,8vw,64px);font-weight:900;line-height:.98;letter-spacing:-.02em;margin:14px 0 12px;text-transform:uppercase}
+  h1 .thin{display:block;font-weight:500;font-size:.42em;letter-spacing:.04em;text-transform:none;margin-top:10px;line-height:1.3}
+  .lede{font-size:17px;max-width:62ch;color:var(--ink)}
+  .lede strong{background:var(--ink);color:var(--bg);padding:0 5px}
+  .factrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .fact{border:2px solid var(--line);padding:8px 12px;font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--panel)}
+  .fact b{color:var(--accent);font-weight:600}
+
+  /* ---------- plates ---------- */
+  section.plate{padding:34px 0 8px;border-bottom:1px solid var(--line-soft)}
+  .plate-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .plate-no{font-family:"IBM Plex Mono",monospace;font-size:13px;border:2px solid var(--line);padding:3px 9px;flex:none;background:var(--panel)}
+  .plate-dots{color:var(--accent);letter-spacing:2px;font-size:13px;flex:none}
+  h2{font-size:clamp(24px,4.5vw,34px);font-weight:900;letter-spacing:-.01em;margin:0;line-height:1.1}
+  .guide{color:var(--ink-soft);max-width:64ch;font-size:15.5px;margin:8px 0 20px}
+  .guide b{color:var(--ink)}
+
+  /* ---------- counting ---------- */
+  .count-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .count-cell{border:2px solid var(--line);background:var(--panel);padding:10px 10px 8px;min-height:86px;display:flex;flex-direction:column}
+  .count-cell .num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:18px}
+  .dots{color:var(--ink);font-size:13px;line-height:1.35;letter-spacing:2px;word-break:break-all;margin-top:auto}
+  .big-counts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media(min-width:640px){.big-counts{grid-template-columns:1fr 1fr}}
+  .big-count{border:2px solid var(--line);background:var(--panel);padding:14px}
+  .big-count .num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px}
+  .big-count .cap{font-size:13.5px;color:var(--ink-soft);margin-top:4px}
+  .dotrows{margin-top:10px;display:grid;gap:5px}
+  .dotrow{display:flex;gap:5px}
+  .dotrow i{width:11px;height:11px;border-radius:50%;background:var(--ink);flex:none}
+  .dotrow i.off{background:transparent;border:2px solid var(--line-soft)}
+  .sq169{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:10px;max-width:230px}
+  .sq169 i{aspect-ratio:1;border-radius:50%;background:var(--ink)}
+
+  /* ---------- bit grid ---------- */
+  .bitgrid{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;background:var(--panel);border:2px solid var(--line);padding:10px}
+  @media(min-width:640px){.bitgrid{grid-template-columns:repeat(52,1fr)}}
+  .bitgrid i{aspect-ratio:1;background:var(--bit-off);display:block}
+  .bitgrid i.on{background:var(--bit-on)}
+  .bitgrid i.hl{background:var(--accent)}
+  .bitgrid i{cursor:pointer}
+  .bit-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
+  button{
+    font-family:"IBM Plex Mono",monospace;font-size:14px;cursor:pointer;
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    padding:10px 16px;min-height:44px;font-weight:600;
+  }
+  button:hover{background:var(--ink);color:var(--bg)}
+  button:disabled{opacity:.38;cursor:default}
+  button:disabled:hover{background:var(--panel);color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .bit-readout{font-family:"IBM Plex Mono",monospace;font-size:13.5px;border:2px dashed var(--line-soft);padding:10px 14px;display:flex;align-items:center;min-height:44px;flex:1 1 220px}
+
+  /* ---------- machine diagram ---------- */
+  .machine{border:2px solid var(--line);background:var(--panel);padding:18px 14px 14px}
+  .m-label{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+  .pointer-row{display:flex;justify-content:center;margin-bottom:2px}
+  .pointer-tri{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--accent)}
+  .cards-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .m-bottom{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+  @media(min-width:640px){.m-bottom{grid-template-columns:1.4fr 1fr}}
+  .tray{border:2px solid var(--line);background:var(--tray-bg);color:var(--tray-ink);padding:12px;min-height:64px}
+  .numbox{border:2px solid var(--line);padding:12px;min-height:64px;background:var(--card-bg)}
+  .parts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+  @media(min-width:640px){.parts{grid-template-columns:1fr 1fr}}
+  .part{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--ink-soft)}
+  .part b{color:var(--ink)}
+  .part .n{font-family:"IBM Plex Mono",monospace;font-weight:600;border:2px solid var(--line);width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ink);background:var(--panel)}
+
+  /* ---------- cards ---------- */
+  .card{
+    border:2.5px solid var(--line);background:var(--card-bg);
+    min-width:64px;min-height:84px;padding:8px 6px 7px;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+    position:relative;text-align:center;
+  }
+  .card .shape{font-size:26px;line-height:1}
+  .card .sym{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:600;line-height:1.15}
+  .card .sym.small{font-size:19px}
+  .card.say .shape{color:var(--accent)}
+  .card .carddots{display:grid;grid-template-columns:repeat(10,1fr);gap:2.5px;margin-top:5px;width:100%;padding:0 2px}
+  .card .carddots i{width:5px;height:5px;border-radius:50%;background:var(--ink);justify-self:center}
+  .card.wide{min-width:118px}
+
+  /* ---------- decoder ---------- */
+  .decode-row{border:2px solid var(--line);background:var(--panel);padding:16px 14px;margin-bottom:12px}
+  .decode-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .decode-top .card{min-width:76px;min-height:96px}
+  .decode-name{font-size:16px}
+  .decode-name b{font-weight:900}
+  .decode-name span{display:block;color:var(--ink-soft);font-size:14px;margin-top:2px;max-width:46ch}
+  .ba{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mini{border:2px solid var(--line-soft);padding:10px;flex:1 1 200px;background:var(--card-bg)}
+  .mini .m-label{margin-bottom:6px}
+  .mini .trayline{font-family:"IBM Plex Mono",monospace;font-size:19px;min-height:30px;border:2px solid var(--line);background:var(--tray-bg);color:var(--tray-ink);padding:4px 10px;display:flex;align-items:center;gap:2px}
+  .mini .boxline{min-height:30px;border:2px solid var(--line);padding:5px 10px;font-size:13px;letter-spacing:2px;display:flex;align-items:center}
+  .mini .boxline.answer{border-color:var(--accent);border-width:3px}
+  .ba .arrow{font-size:26px;font-weight:900;color:var(--accent);flex:none}
+  .mini .ptr{color:var(--accent);font-size:13px;line-height:1;text-align:center}
+  .mini .mini-cards{display:flex;gap:5px;justify-content:center;margin-bottom:4px}
+  .mini .mini-cards .mc{border:2px solid var(--line);width:34px;height:42px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--card-bg)}
+  .mini .mini-cards .mc.cur{border-color:var(--accent);border-width:3px}
+  .mini .mini-cards .mc.done{opacity:.35}
+  .halted-tag{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.1em}
+
+  /* ---------- program + runner ---------- */
+  .program-row{display:flex;flex-wrap:wrap;gap:8px}
+  .runner{border:3px solid var(--line);background:var(--panel);padding:16px 14px;margin-top:18px}
+  .runner .cards-row{justify-content:flex-start}
+  .runner .card{transition:opacity .25s,border-color .25s,transform .25s}
+  .runner .card.done{opacity:.38}
+  .runner .card.current{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);transform:translateY(-4px)}
+  .runner .card .idx{position:absolute;top:3px;left:6px;font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-soft)}
+  .ptr-slot{height:20px;display:flex;justify-content:flex-start}
+  .run-state{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+  @media(min-width:640px){.run-state{grid-template-columns:1.4fr 1fr}}
+  .tray-slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .tray-slots .slot{width:30px;height:38px;border:2px solid var(--tray-ink);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:17px}
+  .tray-print{font-family:"IBM Plex Mono",monospace;font-size:19px;margin-top:10px;white-space:pre-wrap;min-height:28px}
+  .tray-print .cursor{display:inline-block;width:10px;height:19px;background:var(--accent);vertical-align:-3px}
+  .numbox-dots{display:grid;grid-template-columns:repeat(10,14px);gap:5px;margin-top:8px}
+  .numbox-dots i{width:11px;height:11px;border-radius:50%;background:var(--ink)}
+  .numbox .bignum{font-family:"IBM Plex Mono",monospace;font-size:34px;font-weight:600;line-height:1}
+  .numbox.is-answer{border-color:var(--accent);border-width:3px}
+  .run-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+  .progress{display:flex;gap:5px;margin-top:14px;align-items:center}
+  .progress i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+  .progress i.done{background:var(--ink)}
+  .progress i.cur{background:var(--accent);border-color:var(--accent)}
+  .progress .p-label{font-family:"IBM Plex Mono",monospace;font-size:13px;margin-left:8px;color:var(--ink-soft)}
+  .run-status{font-family:"IBM Plex Mono",monospace;font-size:14px;margin-top:10px;min-height:22px}
+  .run-status .stopword{color:var(--accent);font-weight:600}
+
+  /* ---------- footer ---------- */
+  footer{padding:36px 0 0}
+  .limit{border:3px solid var(--accent);padding:20px;background:var(--panel)}
+  .limit h2{font-size:22px;margin-bottom:8px}
+  .limit p{margin:0 0 10px;max-width:64ch;font-size:15.5px}
+  .limit p:last-child{margin-bottom:0}
+  .colophon{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-soft);margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="transmission"><span class="dotlive" aria-hidden="true"></span> A message in seven plates · for a reader who shares only maths &amp; physics</div>
+    <h1>The Alien Machine<span class="thin">How to explain a 169-byte computer program to someone who has no English, no alphabet, and no word for “computer”.</span></h1>
+    <p class="lede">Start from the one thing any mind in this universe can share — <strong>counting</strong> — and build up, layer by layer, until a tiny machine made of three shapes can run <strong>hello</strong> all by itself. Nothing inside the machine uses words. The English on this page is scaffolding for you, the human reader; the alien never sees it.</p>
+    <div class="factrow" aria-label="Key facts">
+      <div class="fact">original program · <b>169 bytes</b></div>
+      <div class="fact">as bits · <b>1,352</b></div>
+      <div class="fact">alien program · <b>15 cards</b></div>
+      <div class="fact">it says · <b>13 symbols</b></div>
+      <div class="fact">it stops with · <b>42</b></div>
+    </div>
+  </header>
+
+  <!-- PLATE 1 · COUNTING -->
+  <section class="plate" id="counting">
+    <div class="plate-head"><span class="plate-no">PLATE 1 / 7</span><span class="plate-dots" aria-hidden="true">•</span><h2>First, counting</h2></div>
+    <p class="guide">Before bits, before machines: <b>a number is a pile of dots.</b> One dot, two dots, three dots. Any civilisation that can count pebbles or stars can read this plate — and every number used later on this page is built from these piles.</p>
+    <div class="count-grid" id="countGrid"></div>
+    <div class="big-counts">
+      <div class="big-count">
+        <span class="num">13</span>
+        <div class="dotrows" data-dots="13"></div>
+        <p class="cap">Thirteen — how many symbols the program says out loud.</p>
+      </div>
+      <div class="big-count">
+        <span class="num">42</span>
+        <div class="dotrows" data-dots="42"></div>
+        <p class="cap">Forty-two, as four full rows of ten and two more — the number the program stops with.</p>
+      </div>
+    </div>
+    <div class="big-counts">
+      <div class="big-count">
+        <span class="num">169</span>
+        <div class="sq169" id="sq169" aria-hidden="true"></div>
+        <p class="cap">169 dots in a 13 × 13 square — how many bytes the original program has. (13 × 13 = 169. Squares are easy to spot from far away.)</p>
+      </div>
+      <div class="big-count">
+        <span class="num">8 × 169 = 1,352</span>
+        <div class="dotrows" data-dots="8"></div>
+        <p class="cap">Each byte is 8 bits — two states, filled or empty, eight times. So the whole program is 1,352 filled-or-empty squares. That is the next plate.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATE 2 · THE THING ITSELF -->
+  <section class="plate" id="bits">
+    <div class="plate-head"><span class="plate-no">PLATE 2 / 7</span><span class="plate-dots" aria-hidden="true">••</span><h2>The thing itself</h2></div>
+    <p class="guide">Here is the original program, <b>exactly as the computer sees it</b> — all 1,352 bits of the hand-built 169-byte file, one square per bit, filled = 1, empty = 0, read left to right, top to bottom. No meaning yet. Just: <i>this is the object.</i> Tap any square to inspect it.</p>
+    <div class="bitgrid" id="bitgrid" role="img" aria-label="Grid of 1,352 squares showing the exact bits of the 169-byte hello program, filled squares are ones, empty squares are zeroes"></div>
+    <div class="bit-tools">
+      <button type="button" id="hlFirst">Highlight the first byte</button>
+      <button type="button" id="hlLast">Highlight the last 13 bytes</button>
+      <div class="bit-readout mono" id="bitReadout">1,352 squares · 169 bytes · the first 4 bytes say “this is a program” to an Earth computer</div>
+    </div>
+    <p class="guide" style="margin-top:14px">The last 13 bytes are the only part a human would recognise — they are the shapes <b>H e l l o , ␣ w o r l d ⏎</b> stored as numbers. Everything before them is Earth-machine ceremony: headers, addresses, and the instruction codes of one particular chip family. An alien has no reason to share any of that ceremony — which is why the rest of this page rebuilds the same behaviour on a machine with almost nothing arbitrary in it.</p>
+  </section>
+
+  <!-- PLATE 3 · THE MACHINE -->
+  <section class="plate" id="machine">
+    <div class="plate-head"><span class="plate-no">PLATE 3 / 7</span><span class="plate-dots" aria-hidden="true">•••</span><h2>A machine in four parts</h2></div>
+    <p class="guide">A computer, stripped to the idea: <b>a row of cards, read one at a time, in order, the same way every time.</b> That is all the alien machine is. Four parts, no words anywhere inside it.</p>
+    <div class="machine" aria-label="Diagram of the alien machine: a row of cards with a pointer above one of them, an output tray, and a number box">
+      <div class="m-label">1 · the cards — the program</div>
+      <div class="pointer-row"><div class="pointer-tri" aria-hidden="true"></div></div>
+      <div class="cards-row">
+        <div class="card say"><span class="shape">△</span><span class="sym">H</span></div>
+        <div class="card say"><span class="shape">△</span><span class="sym">e</span></div>
+        <div class="card"><span class="shape">○</span><span class="sym small">•••••••</span></div>
+        <div class="card"><span class="shape">□</span><span class="sym">&nbsp;</span></div>
+      </div>
+      <div class="m-bottom">
+        <div>
+          <div class="m-label">3 · the output tray — symbols said so far</div>
+          <div class="tray mono" style="font-size:20px">H e</div>
+        </div>
+        <div>
+          <div class="m-label">4 · the number box — holds one number</div>
+          <div class="numbox"><span style="letter-spacing:2px;font-size:13px">•••••••</span></div>
+        </div>
+      </div>
+      <div class="parts">
+        <div class="part"><span class="n">1</span><p style="margin:0"><b>The cards.</b> The program is a row of cards, read left to right. Each card is one instruction.</p></div>
+        <div class="part"><span class="n">2</span><p style="margin:0"><b>The pointer.</b> The orange marker shows which card is being read now. After each card, it moves one step right. (In this picture it sits above the ○ card.)</p></div>
+        <div class="part"><span class="n">3</span><p style="margin:0"><b>The output tray.</b> Every symbol the program says lands here, in order, and stays.</p></div>
+        <div class="part"><span class="n">4</span><p style="margin:0"><b>The number box.</b> Holds a single number, shown as dots. When the machine stops, whatever is in the box is the answer.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATE 4 · THE DECODER -->
+  <section class="plate" id="decoder">
+    <div class="plate-head"><span class="plate-no">PLATE 4 / 7</span><span class="plate-dots" aria-hidden="true">••••</span><h2>The decoder — three cards</h2></div>
+    <p class="guide">This is the Rosetta stone. There are only <b>three kinds of card</b>, told apart by shape alone. Each row below is a before → after picture: what the machine looks like before the card is read, and after. Nothing else needs translating — ever.</p>
+
+    <div class="decode-row">
+      <div class="decode-top">
+        <div class="card say"><span class="shape">△</span><span class="sym">H</span></div>
+        <p class="decode-name" style="margin:0"><b>△ + a symbol — SAY</b><span>Copy the symbol on the card into the output tray. The number box does not change.</span></p>
+      </div>
+      <div class="ba">
+        <div class="mini">
+          <div class="m-label">Before</div>
+          <div class="mini-cards"><span class="mc cur">△</span><span class="mc">△</span><span class="mc">□</span></div>
+          <div class="ptr">▲</div>
+          <div class="trayline"></div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="mini">
+          <div class="m-label">After</div>
+          <div class="mini-cards"><span class="mc done">△</span><span class="mc cur">△</span><span class="mc">□</span></div>
+          <div class="ptr">▲</div>
+          <div class="trayline">H</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="decode-row">
+      <div class="decode-top">
+        <div class="card"><span class="shape">○</span><span class="sym small">••••</span></div>
+        <p class="decode-name" style="margin:0"><b>○ + dots — NUMBER</b><span>Put that many dots in the number box, replacing whatever was there. Nothing is said.</span></p>
+      </div>
+      <div class="ba">
+        <div class="mini">
+          <div class="m-label">Before</div>
+          <div class="mini-cards"><span class="mc cur">○</span><span class="mc">□</span></div>
+          <div class="ptr">▲</div>
+          <div class="boxline" aria-label="empty number box"></div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="mini">
+          <div class="m-label">After</div>
+          <div class="mini-cards"><span class="mc done">○</span><span class="mc cur">□</span></div>
+          <div class="ptr">▲</div>
+          <div class="boxline">••••</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="decode-row">
+      <div class="decode-top">
+        <div class="card"><span class="shape">□</span><span class="sym">&nbsp;</span></div>
+        <p class="decode-name" style="margin:0"><b>□ — STOP</b><span>Stop. The machine does nothing more. The number in the box is the answer it hands back.</span></p>
+      </div>
+      <div class="ba">
+        <div class="mini">
+          <div class="m-label">Before</div>
+          <div class="mini-cards"><span class="mc cur">□</span></div>
+          <div class="ptr">▲</div>
+          <div class="boxline">••••</div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="mini">
+          <div class="m-label">After <span class="halted-tag">■ STOPPED</span></div>
+          <div class="mini-cards"><span class="mc done">□</span></div>
+          <div class="ptr" style="color:var(--ink-soft)">—</div>
+          <div class="boxline answer">••••&nbsp;&nbsp;= the answer</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="guide">Two symbols need a picture of their own, because they are invisible when printed: <b>␣</b> is a blank space — a gap with nothing in it — and <b>⏎</b> is a new line — stop printing here, continue at the start of the next line down. Both appear in the program on the next plate.</p>
+  </section>
+
+  <!-- PLATE 5 · THE PROGRAM -->
+  <section class="plate" id="program">
+    <div class="plate-head"><span class="plate-no">PLATE 5 / 7</span><span class="plate-dots" aria-hidden="true">•••••</span><h2>The program — 15 cards</h2></div>
+    <p class="guide">The whole of <b>hello</b>, rewritten for the alien machine. Thirteen SAY cards spell the message one symbol at a time, one NUMBER card loads 42 dots, and one STOP card ends it. This is the complete program — there is nothing else.</p>
+    <div class="program-row" id="programRow"></div>
+  </section>
+
+  <!-- PLATE 6 · RUN IT -->
+  <section class="plate" id="run">
+    <div class="plate-head"><span class="plate-no">PLATE 6 / 7</span><span class="plate-dots" aria-hidden="true">••••••</span><h2>Run it yourself</h2></div>
+    <p class="guide">Don’t take the pictures’ word for it — <b>be the machine.</b> Step the pointer across the cards and watch the tray and the number box. Same cards in, same behaviour out, every single time: that repeatability is the real definition of a program, and it needs no translation at all.</p>
+    <div class="runner">
+      <div class="m-label">The cards · ▼ = pointer</div>
+      <div class="cards-row" id="runCards"></div>
+      <div class="run-state">
+        <div>
+          <div class="m-label">Output tray</div>
+          <div class="tray">
+            <div class="tray-slots" id="traySlots"></div>
+            <div class="tray-print" id="trayPrint"><span class="cursor" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <div>
+          <div class="m-label">Number box</div>
+          <div class="numbox" id="numBox">
+            <div id="numBoxInner"><span style="color:var(--ink-soft);font-size:14px">empty</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <div class="run-status mono" id="runStatus">Ready — 15 cards, pointer at the start.</div>
+      <div class="run-controls">
+        <button type="button" class="primary" id="btnStep">Step →</button>
+        <button type="button" id="btnRun">▶ Run</button>
+        <button type="button" id="btnReset">↺ Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATE 7 · THE HONEST LIMIT -->
+  <footer>
+    <div class="plate-head"><span class="plate-no">PLATE 7 / 7</span><span class="plate-dots" aria-hidden="true">•••••••</span><h2 style="font-size:22px">What cannot be sent</h2></div>
+    <div class="limit">
+      <p>An alien who works through these plates can learn the program’s <b>behaviour</b> completely: thirteen symbols come out — <span class="mono">H e l l o , ␣ w o r l d ⏎</span> — and the machine stops with the number <b>42</b> in the box. That much is objective, checkable, and true anywhere in the universe.</p>
+      <p>What no diagram can prove is that <i>“hello”</i> is a friendly greeting — a word humans say when they meet, offered here to the whole world at once. That is human culture, not physics. The most honest message admits the gap… and sends the greeting anyway.</p>
+    </div>
+    <p class="colophon">THE ALIEN MACHINE · The bit grid in Plate 2 is the exact 1,352 bits of the original hand-built 169-byte ELF program (it prints “Hello, world” and exits 42 on an Earth computer). The 15-card alien version was verified by running it through a simulator of the machine above: output “Hello, world”, answer 42. No English appears inside the machine, the cards, or the program — only in the guide text around them.</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- data ---------- */
+  var BITS = "01111111010001010100110001000110000000100000000100000001000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000111110000000000000000100000000000000000000000001111000000000000100000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000111000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000010101001000000000000000000000000000000000000000000000000000000001010100100000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000010111000000000010000000000000000000000001011111100000001000000000000000000000000010010001000110100110101000100110000000000000000000000001011101000001101000000000000000000000000000011110000010110111000001111000000000000000000000000001011111100101010000000000000000000000000000011110000010101001000011001010110110001101100011011110010110000100000011101110110111101110010011011000110010000001010";
+  var CARDS = [
+    {t:"say", s:"H"}, {t:"say", s:"e"}, {t:"say", s:"l"}, {t:"say", s:"l"},
+    {t:"say", s:"o"}, {t:"say", s:","}, {t:"say", s:"␣"}, {t:"say", s:"w"},
+    {t:"say", s:"o"}, {t:"say", s:"r"}, {t:"say", s:"l"}, {t:"say", s:"d"},
+    {t:"say", s:"⏎"}, {t:"number", n:42}, {t:"stop"}
+  ];
+
+  function dotsHTML(n, perRow){
+    var out = "", rows = Math.ceil(n / perRow);
+    for (var r = 0; r < rows; r++){
+      out += '<div class="dotrow">';
+      var inRow = Math.min(perRow, n - r * perRow);
+      for (var i = 0; i < inRow; i++) out += "<i></i>";
+      out += "</div>";
+    }
+    return out;
+  }
+
+  /* ---------- plate 1: counting ---------- */
+  var cg = document.getElementById("countGrid");
+  var cgHTML = "";
+  for (var n = 1; n <= 10; n++){
+    var dots = "";
+    for (var d = 0; d < n; d++) dots += "•";
+    cgHTML += '<div class="count-cell"><span class="num">' + n + '</span><span class="dots">' + dots + "</span></div>";
+  }
+  cg.innerHTML = cgHTML;
+
+  var dr = document.querySelectorAll(".dotrows");
+  for (var k = 0; k < dr.length; k++){
+    dr[k].innerHTML = dotsHTML(parseInt(dr[k].getAttribute("data-dots"), 10), 10);
+  }
+  var sq = document.getElementById("sq169"), sqHTML = "";
+  for (var s = 0; s < 169; s++) sqHTML += "<i></i>";
+  sq.innerHTML = sqHTML;
+
+  /* ---------- plate 2: bit grid ---------- */
+  var grid = document.getElementById("bitgrid");
+  var readout = document.getElementById("bitReadout");
+  var defaultReadout = readout.textContent;
+  var gHTML = "";
+  for (var b = 0; b < BITS.length; b++){
+    gHTML += '<i data-i="' + b + '"' + (BITS[b] === "1" ? ' class="on"' : "") + "></i>";
+  }
+  grid.innerHTML = gHTML;
+  var cells = grid.children;
+
+  function clearHL(){
+    for (var i = 0; i < cells.length; i++) cells[i].classList.remove("hl");
+  }
+  function describeBit(i){
+    var byte = Math.floor(i / 8) + 1;
+    var bitInByte = (i % 8) + 1;
+    var val = BITS[i];
+    var extra = "";
+    if (byte === 1 && i === 0) extra = " · the very first bit of the file";
+    if (byte > 156) extra = " · inside the last 13 bytes — the stored message";
+    readout.textContent = "bit " + (i + 1) + " of 1,352 · byte " + byte + " of 169 · bit " + bitInByte + " of 8 in that byte · value " + val + (val === "1" ? " (filled)" : " (empty)") + extra;
+  }
+  grid.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.hasAttribute("data-i")) describeBit(parseInt(t.getAttribute("data-i"), 10));
+  });
+  document.getElementById("hlFirst").addEventListener("click", function(){
+    clearHL();
+    for (var i = 0; i < 8; i++) cells[i].classList.add("hl");
+    readout.textContent = "Byte 1 of 169 · bits 1–8 · 01111111 — the mark that tells an Earth computer “a program starts here”.";
+  });
+  document.getElementById("hlLast").addEventListener("click", function(){
+    clearHL();
+    for (var i = BITS.length - 104; i < BITS.length; i++) cells[i].classList.add("hl");
+    readout.textContent = "Bytes 157–169 · the last 104 bits · the 13 stored symbols: H e l l o , ␣ w o r l d ⏎ — the message itself, hiding at the end of the file.";
+  });
+
+  /* ---------- card builder ---------- */
+  function cardHTML(c, idx){
+    var cls = "card" + (c.t === "say" ? " say" : "") + (c.t === "number" ? " wide" : "");
+    var inner = "";
+    if (idx !== undefined) inner += '<span class="idx">' + (idx + 1) + "</span>";
+    if (c.t === "say"){
+      inner += '<span class="shape">△</span><span class="sym">' + c.s + "</span>";
+    } else if (c.t === "number"){
+      inner += '<span class="shape">○</span><span class="carddots" aria-hidden="true">';
+      for (var i = 0; i < c.n; i++) inner += "<i></i>";
+      inner += "</span>";
+    } else {
+      inner += '<span class="shape">□</span><span class="sym">&nbsp;</span>';
+    }
+    return '<div class="' + cls + '">' + inner + "</div>";
+  }
+
+  /* ---------- plate 5: static program ---------- */
+  var pr = document.getElementById("programRow"), prHTML = "";
+  for (var p = 0; p < CARDS.length; p++) prHTML += cardHTML(CARDS[p]);
+  pr.innerHTML = prHTML;
+
+  /* ---------- plate 6: runner ---------- */
+  var runCards = document.getElementById("runCards"), rcHTML = "";
+  for (var q = 0; q < CARDS.length; q++) rcHTML += cardHTML(CARDS[q], q);
+  runCards.innerHTML = rcHTML;
+  var cardEls = runCards.children;
+
+  var traySlots = document.getElementById("traySlots");
+  var trayPrint = document.getElementById("trayPrint");
+  var numBox = document.getElementById("numBox");
+  var numBoxInner = document.getElementById("numBoxInner");
+  var status = document.getElementById("runStatus");
+  var progress = document.getElementById("progress");
+  var btnStep = document.getElementById("btnStep");
+  var btnRun = document.getElementById("btnRun");
+  var btnReset = document.getElementById("btnReset");
+
+  var pHTML = "";
+  for (var pi = 0; pi < CARDS.length; pi++) pHTML += "<i></i>";
+  pHTML += '<span class="p-label" id="pLabel">0 / 15</span>';
+  progress.innerHTML = pHTML;
+  var pDots = progress.querySelectorAll("i");
+  var pLabel = document.getElementById("pLabel");
+
+  var ptr = 0, tray = [], box = null, halted = false, timer = null;
+
+  function render(){
+    for (var i = 0; i < cardEls.length; i++){
+      cardEls[i].classList.toggle("done", i < ptr || halted);
+      cardEls[i].classList.toggle("current", !halted && i === ptr);
+    }
+    var slots = "";
+    for (var j = 0; j < tray.length; j++) slots += '<span class="slot">' + tray[j] + "</span>";
+    traySlots.innerHTML = slots;
+    var printed = "";
+    for (var m = 0; m < tray.length; m++){
+      printed += tray[m] === "␣" ? " " : tray[m] === "⏎" ? "\n" : tray[m];
+    }
+    trayPrint.innerHTML = "";
+    trayPrint.appendChild(document.createTextNode(printed));
+    if (!halted){
+      var cur = document.createElement("span");
+      cur.className = "cursor"; cur.setAttribute("aria-hidden", "true");
+      trayPrint.appendChild(cur);
+    }
+    if (box === null){
+      numBoxInner.innerHTML = '<span style="color:var(--ink-soft);font-size:14px">empty</span>';
+      numBox.classList.remove("is-answer");
+    } else {
+      var dh = '<div class="numbox-dots" aria-hidden="true">';
+      for (var d2 = 0; d2 < box; d2++) dh += "<i></i>";
+      dh += "</div>";
+      if (halted) dh = '<span class="bignum">' + box + "</span>" + dh;
+      numBoxInner.innerHTML = dh;
+      numBox.classList.toggle("is-answer", halted);
+    }
+    for (var pd = 0; pd < pDots.length; pd++){
+      pDots[pd].className = (pd < ptr || halted) ? "done" : (pd === ptr ? "cur" : "");
+    }
+    pLabel.textContent = Math.min(ptr + (halted ? 1 : 0), 15) + " / 15";
+    btnStep.disabled = halted;
+    btnRun.disabled = halted;
+    btnRun.textContent = timer ? "⏸ Pause" : "▶ Run";
+  }
+
+  function step(){
+    if (halted || ptr >= CARDS.length) return;
+    var c = CARDS[ptr];
+    if (c.t === "say"){
+      tray.push(c.s);
+      var shown = c.s === "␣" ? "␣ (a blank space)" : c.s === "⏎" ? "⏎ (a new line)" : "“" + c.s + "”";
+      status.textContent = "Card " + (ptr + 1) + " · △ SAY " + shown + " → copied to the tray.";
+      ptr++;
+    } else if (c.t === "number"){
+      box = c.n;
+      status.textContent = "Card " + (ptr + 1) + " · ○ NUMBER → the box now holds 42 dots.";
+      ptr++;
+    } else {
+      halted = true;
+      status.innerHTML = "";
+      var s1 = document.createElement("span");
+      s1.className = "stopword";
+      s1.textContent = "■ STOP — ";
+      status.appendChild(s1);
+      status.appendChild(document.createTextNode("the machine halts. It said 13 symbols and the answer in the box is 42."));
+      stopTimer();
+    }
+    render();
+  }
+
+  function stopTimer(){
+    if (timer){ clearInterval(timer); timer = null; }
+  }
+  btnStep.addEventListener("click", function(){ stopTimer(); step(); render(); });
+  btnRun.addEventListener("click", function(){
+    if (timer){ stopTimer(); render(); return; }
+    if (halted) return;
+    timer = setInterval(function(){
+      step();
+      if (halted) stopTimer();
+      render();
+    }, 480);
+    render();
+  });
+  btnReset.addEventListener("click", function(){
+    stopTimer();
+    ptr = 0; tray = []; box = null; halted = false;
+    status.textContent = "Ready — 15 cards, pointer at the start.";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
